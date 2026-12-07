@@ -1,0 +1,17 @@
+# sam build && sam deploy   (uses these defaults)
+version = 0.1
+
+[default.global.parameters]
+stack_name = "govportal-apis"
+
+[default.build.parameters]
+cached = true
+parallel = true
+
+[default.deploy.parameters]
+# Mumbai: Indian government portals often refuse requests from outside India.
+region = "ap-south-1"
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+resolve_s3 = true
+parameter_overrides = "SessionKeyParam=/govportal/session-key"

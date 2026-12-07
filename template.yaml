@@ -1,0 +1,80 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  govportal - HTTP API over rebuilt private APIs of Indian government portals
+  (eCourts, GST, NCLAT). One Python Lambda behind an API Gateway HTTP API.
+
+Parameters:
+  SessionKeyParam:
+    Type: String
+    Default: /govportal/session-key
+    Description: SSM SecureString holding the Fernet key that seals captcha sessions (`govportal keygen`).
+  ApiKeyParam:
+    Type: String
+    Default: ""
+    Description: Optional SSM SecureString holding the x-api-key callers must send. Empty = open API.
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+
+Conditions:
+  HasApiKey: !Not [!Equals [!Ref ApiKeyParam, ""]]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    MemorySize: 512
+    # API Gateway HTTP APIs stop waiting at 30 s, so the function must finish first.
+    Timeout: 28
+
+Resources:
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        # Politeness toward the portals: cap our own traffic before it reaches them.
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [GET, POST]
+        AllowHeaders: [content-type, x-api-key]
+
+  PortalFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: govportal.api.handler.lambda_handler
+      Description: eCourts, GST and NCLAT integrations
+      Environment:
+        Variables:
+          SESSION_KEY_PARAM: !Ref SessionKeyParam
+          API_KEY_PARAM: !If [HasApiKey, !Ref ApiKeyParam, !Ref AWS::NoValue]
+          SESSION_TTL_SECONDS: "300"
+          PORTAL_TIMEOUT_SECONDS: "10"
+          LOG_LEVEL: INFO
+      Policies:
+        # Least privilege: read only the parameters under /govportal/.
+        - SSMParameterReadPolicy:
+            ParameterName: govportal/*
+      Events:
+        Any:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+
+  PortalFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${PortalFunction}
+      RetentionInDays: !Ref LogRetentionDays
+
+Outputs:
+  ApiUrl:
+    Description: Base URL of the API
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  FunctionName:
+    Value: !Ref PortalFunction
