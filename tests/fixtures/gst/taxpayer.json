@@ -1,0 +1,38 @@
+{
+  "stjCd": "DL063",
+  "lgnm": "EXAMPLE TRADERS PRIVATE LIMITED",
+  "stj": "Ward 63",
+  "dty": "Regular",
+  "adadr": [],
+  "cxdt": "",
+  "gstin": "07AABCE1234F1Z7",
+  "nba": ["Wholesale Business", "Retail Business"],
+  "lstupdt": "NA",
+  "rgdt": "01/07/2017",
+  "ctb": "Private Limited Company",
+  "pradr": {
+    "addr": {
+      "bnm": "DEMO TOWER",
+      "st": "SAMPLE ROAD",
+      "loc": "CONNAUGHT PLACE",
+      "bno": "12",
+      "dst": "New Delhi",
+      "lt": "",
+      "locality": "",
+      "pncd": "110001",
+      "landMark": "",
+      "stcd": "Delhi",
+      "geocodelvl": "NA",
+      "flno": "3rd Floor",
+      "lg": ""
+    },
+    "ntr": "Wholesale Business"
+  },
+  "tradeNam": "EXAMPLE TRADERS",
+  "sts": "Active",
+  "ctjCd": "DL0301",
+  "ctj": "RANGE - 1",
+  "einvoiceStatus": "Yes",
+  "ntcrbs": "SPO",
+  "adhrVFlag": "No"
+}

@@ -1,0 +1,10 @@
+{
+  "status": 1,
+  "data": {
+    "bzsdtls": [{"saccd": "998599", "sdes": "Other support services"}],
+    "bzgddtls": [
+      {"hsncd": "84713010", "gdes": "Personal computer"},
+      {"hsncd": "85176290", "gdes": "Other apparatus for transmission"}
+    ]
+  }
+}
