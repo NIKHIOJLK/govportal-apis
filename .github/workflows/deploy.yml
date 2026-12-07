@@ -1,0 +1,39 @@
+name: Deploy to AWS
+
+# Manual: Actions tab -> "Deploy to AWS" -> Run workflow.
+# One-time setup is in README.md ("Deploy"): an IAM role trusted for GitHub OIDC,
+# its ARN saved as the repository secret AWS_DEPLOY_ROLE_ARN, and the SSM parameter
+# /govportal/session-key. No long-lived AWS keys are stored in GitHub.
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write # lets the job request an OIDC token for AWS
+  contents: read
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - run: sam build
+      - run: sam deploy --no-confirm-changeset --no-fail-on-empty-changeset
+      - name: Smoke test the live API
+        run: |
+          URL=$(aws cloudformation describe-stacks --stack-name govportal-apis \
+            --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text)
+          curl --fail --silent "$URL/health"
+          curl --fail --silent "$URL/gst/validate?gstin=27AAACR5055K1Z7"
