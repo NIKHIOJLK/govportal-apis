@@ -1,0 +1,7 @@
+# Runtime dependencies bundled into the Lambda function by `sam build`.
+# Must match [project].dependencies in pyproject.toml (checked by tests/test_packaging.py).
+# boto3 is not listed: the Lambda Python runtime already ships it.
+httpx>=0.27
+beautifulsoup4>=4.12
+pydantic>=2.6
+cryptography>=42
