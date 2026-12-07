@@ -25,7 +25,7 @@ in typed, tested Python.
 
 ```mermaid
 flowchart LR
-    C[Caller<br/>e.g. a lawyer's app] -->|HTTPS| G[API Gateway HTTP API<br/>throttled 5 rps]
+    C[Caller<br/>e.g. a legal-tech app] -->|HTTPS| G[API Gateway HTTP API<br/>throttled 5 rps]
     G --> L[Lambda · python3.12 · ap-south-1<br/>govportal.api.handler]
     L -. session key, API key .-> S[(SSM Parameter Store)]
     L --> E[ECourtsClient] --> P1[(eCourts)]
@@ -72,7 +72,7 @@ sequenceDiagram
 git clone https://github.com/NIKHIOJLK/govportal-apis && cd govportal-apis
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-make check                     # ruff + mypy --strict + 108 unit tests (no network needed)
+make check                     # ruff + mypy --strict + 109 unit tests (no network needed)
 ```
 
 ```bash
@@ -228,7 +228,7 @@ query, and are kept for 14 days.
 ## Testing
 
 ```bash
-pytest --cov         # 108 tests, ~90% branch coverage, portals mocked with respx
+pytest --cov         # 109 tests, ~90% branch coverage, portals mocked with respx
 pytest -m live -v    # smoke tests against the real portals (captcha-free endpoints only)
 ```
 
